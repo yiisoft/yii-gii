@@ -71,7 +71,8 @@ final class ControllerGeneratorTest extends TestCase
         $files = $generator->generate($command);
         $this->assertNotEmpty($files);
         foreach ($files as $file) {
-            $this->assertEmpty($file->getContent());
+            $expected = basename($file->getPath()) === 'edit.php' ? 'Edit edit' : '';
+            $this->assertSame($expected, $file->getContent());
         }
     }
 

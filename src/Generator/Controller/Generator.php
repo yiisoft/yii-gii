@@ -56,10 +56,14 @@ final class Generator extends AbstractGenerator
         ))->withBasePath($rootPath);
         $files[$codeFile->getId()] = $codeFile;
 
+        $directory = $this->aliases->get($this->getTemplatePath($command));
         foreach ($command->getActions() as $action) {
+            $template = $action !== 'controller' && is_file("$directory/$action.php")
+                ? "$action.php"
+                : 'view.php';
             $codeFile = (new CodeFile(
                 $this->getViewFile($command, $action),
-                $this->render($command, 'view.php', ['action' => $action]),
+                $this->render($command, $template, ['action' => $action]),
             ))->withBasePath($rootPath);
             $files[$codeFile->getId()] = $codeFile;
         }
