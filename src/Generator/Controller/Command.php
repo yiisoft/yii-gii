@@ -32,7 +32,7 @@ final class Command extends AbstractGeneratorCommand
     public function __construct(
         #[Required]
         #[Regex(
-            pattern: '/^(?:[a-z][a-z0-9]*)(?:\\\\[a-z][a-z0-9]*)*$/i',
+            pattern: '/^(?:[a-z_][a-z0-9_]*)(?:\\\\[a-z_][a-z0-9_]*)*$/i',
             message: 'Invalid namespace "{value}"',
         )]
         private readonly string $controllerNamespace = 'App\\Controller',

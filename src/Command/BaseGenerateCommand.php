@@ -53,8 +53,7 @@ abstract class BaseGenerateCommand extends Command
             $this->displayValidationErrors($e->getResult(), $output);
             return ExitCode::UNSPECIFIED_ERROR;
         }
-        $this->generateCode($files, $input, $output);
-        return ExitCode::OK;
+        return $this->generateCode($files, $input, $output) ? ExitCode::OK : ExitCode::UNSPECIFIED_ERROR;
     }
 
     abstract protected function getGenerator(): GeneratorInterface;
@@ -75,10 +74,10 @@ abstract class BaseGenerateCommand extends Command
         array $files,
         InputInterface $input,
         OutputInterface $output,
-    ): void {
+    ): bool {
         if (count($files) === 0) {
             $output->writeln('<fg=cyan>No code to be generated.</>');
-            return;
+            return true;
         }
         $output->writeln("<fg=magenta>The following files will be generated</>:\n");
         $skipAll = $input->isInteractive() ? null : !$input->getOption('overwrite');
@@ -120,15 +119,15 @@ abstract class BaseGenerateCommand extends Command
 
         if ($this->areAllFilesSkipped($answers)) {
             $output->writeln("\n<fg=cyan>No files were found to be generated.</>");
-            return;
+            return true;
         }
 
         if ($input->isInteractive() && !$this->confirm($input, $output)) {
             $output->writeln("\n<fg=cyan>No file was generated.</>");
-            return;
+            return true;
         }
 
-        $result = $this->codeFileWriter->write($files, $answers);
+        $result = $this->codeFileWriter->write($files, $answers, stopOnError: true);
 
         $hasError = false;
         foreach ($result->getResults() as $fileId => $result) {
@@ -163,6 +162,7 @@ abstract class BaseGenerateCommand extends Command
         } else {
             $output->writeln("\n<fg=green>Files were generated successfully!</>");
         }
+        return !$hasError;
     }
 
     abstract protected function createGeneratorCommand(InputInterface $input): GeneratorCommandInterface;
