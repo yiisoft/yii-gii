@@ -71,8 +71,34 @@ final class ControllerGeneratorTest extends TestCase
         $files = $generator->generate($command);
         $this->assertNotEmpty($files);
         foreach ($files as $file) {
-            $this->assertEmpty($file->getContent());
+            $expected = basename($file->getPath()) === 'edit.php' ? 'Edit edit' : '';
+            $this->assertSame($expected, $file->getContent());
         }
+    }
+
+    public function testRejectsActionPath(): void
+    {
+        $generator = $this->createGenerator();
+
+        $this->expectException(InvalidGeneratorCommandException::class);
+        $generator->generate(new Command(actions: ['../controller']));
+    }
+
+    public function testActionTemplateOutsideDirectoryIsIgnored(): void
+    {
+        $root = __DIR__ . '/../runtime';
+        mkdir("$root/templates");
+        touch("$root/templates/controller.php");
+        file_put_contents("$root/templates/view.php", 'fallback');
+        file_put_contents("$root/other.php", 'outside');
+        if (!@symlink("$root/other.php", "$root/templates/index.php")) {
+            $this->markTestSkipped('Symbolic links are unavailable.');
+        }
+        $generator = $this->createGenerator(templates: ['controller' => ['custom' => "$root/templates"]]);
+
+        $files = $generator->generate(new Command(template: 'custom'));
+
+        $this->assertContains('fallback', array_map(static fn($file) => $file->getContent(), $files));
     }
 
     private function createGenerator(...$params): Generator

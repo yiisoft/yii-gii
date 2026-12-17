@@ -36,3 +36,12 @@ Use the template from the console with `--template`:
 
 The template directory must contain all files required by the generator. The controller generator requires
 `controller.php` and `view.php`; the Active Record generator requires `model.php`.
+
+Add `edit.php` to the custom directory to change only the edit view.
+
+```sh
+./yii gii:controller PostController --actions=index,edit --template=custom
+```
+
+Gii uses `edit.php` for edit and falls back to `view.php` if `index.php` is missing.
+The name `controller.php` is reserved for the class template.

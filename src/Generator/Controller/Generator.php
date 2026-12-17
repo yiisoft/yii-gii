@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiisoft\Yii\Gii\Generator\Controller;
 
+use Error;
+use ErrorException;
 use InvalidArgumentException;
 use Yiisoft\Yii\Gii\Component\CodeFile\CodeFile;
 use Yiisoft\Yii\Gii\Generator\AbstractGenerator;
@@ -56,10 +58,11 @@ final class Generator extends AbstractGenerator
         ))->withBasePath($rootPath);
         $files[$codeFile->getId()] = $codeFile;
 
+        $directory = $this->aliases->get($this->getTemplatePath($command));
         foreach ($command->getActions() as $action) {
             $codeFile = (new CodeFile(
                 $this->getViewFile($command, $action),
-                $this->render($command, 'view.php', ['action' => $action]),
+                $this->renderView($command, $directory, $action),
             ))->withBasePath($rootPath);
             $files[$codeFile->getId()] = $codeFile;
         }
@@ -93,6 +96,28 @@ final class Generator extends AbstractGenerator
     public static function getCommandClass(): string
     {
         return Command::class;
+    }
+
+    private function renderView(Command $command, string $directory, string $action): string
+    {
+        $path = "$directory/$action.php";
+        if (
+            $action !== 'controller'
+            && preg_match('/^[a-z][a-z0-9]*$/D', $action)
+            && is_file($path) && !is_link($path)
+        ) {
+            try {
+                return $this->render($command, "$action.php", ['action' => $action]);
+            } catch (Error|ErrorException $error) {
+                // Only fall back if the optional template disappeared before require.
+                clearstatcache(true, $path);
+                if (is_file($path) || !str_contains($error->getMessage(), $path)) {
+                    throw $error;
+                }
+            }
+        }
+
+        return $this->render($command, 'view.php', ['action' => $action]);
     }
 
     /**
