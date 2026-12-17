@@ -29,8 +29,18 @@ Generate a controller:
 ./yii gii:controller SampleController --actions=index --viewsPath=@runtime/gii-views --no-interaction
 ```
 
-`yiisoft/app` does not define the `@views` alias by default, so either pass `--viewsPath` or define a `@views` alias in
-your application.
+Gii writes `index.php` directly to `@runtime/gii-views`. Without `--viewsPath`, a short class name uses
+`@views/<controller-id>` if defined. Otherwise the views go in `@src/Controller/<controller-id>`.
+
+To keep the controller and views together under a Composer PSR-4 directory, quote the relative class name.
+
+```sh
+./yii gii:controller 'Presentation\Post\PostController' --actions=index --no-interaction
+```
+
+With `"App\\": "src/"` this creates `src/Presentation/Post/PostController.php` and `src/Presentation/Post/index.php`.
+If another controller already uses the view, set `--viewsPath` explicitly.
+If several mappings exist, Gii uses the one matching `@src`. The controller uses `yiisoft/yii-view-renderer`.
 
 Generate an Active Record class for an existing table:
 

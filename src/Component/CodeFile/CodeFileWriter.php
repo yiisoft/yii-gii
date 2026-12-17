@@ -18,7 +18,7 @@ final class CodeFileWriter
      *
      * @return CodeFileWriteResult whether files are successfully saved without any error.
      */
-    public function write(array $files, array $answers): CodeFileWriteResult
+    public function write(array $files, array $answers, bool $stopOnError = false): CodeFileWriteResult
     {
         $result = new CodeFileWriteResult();
 
@@ -32,13 +32,13 @@ final class CodeFileWriter
                     break;
                 case CodeFileWriteOperationEnum::SAVE:
                     try {
-                        $status = $file->save();
+                        $result->addResult($file, $file->save());
                     } catch (Exception $e) {
                         $result->addError($file, (string) $e);
-                        break;
+                        if ($stopOnError) {
+                            return $result;
+                        }
                     }
-
-                    $result->addResult($file, $status);
                     break;
                 default:
                     $result->addError(
