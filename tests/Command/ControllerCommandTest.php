@@ -37,7 +37,29 @@ final class ControllerCommandTest extends TestCase
         );
 
         $tester->assertCommandIsSuccessful();
-        $this->assertFileExists($runtime . '/Controller/SampleController.php');
-        $this->assertFileExists($runtime . '/gii-views/sample/index.php');
+        $file = $runtime . '/Controller/SampleController.php';
+        $this->assertStringContainsString('use Yiisoft\Yii\View\Renderer\WebViewRenderer;', file_get_contents($file));
+        $this->assertStringContainsString("withViewPath('@runtime/gii-views')", file_get_contents($file));
+        $this->assertFileExists($runtime . '/gii-views/index.php');
+    }
+
+    public function testRelativeController(): void
+    {
+        $root = __DIR__ . '/../runtime';
+        $container = $this->getContainer([
+            ...require __DIR__ . '/../../config/di.php',
+            Aliases::class => new Aliases(['@root' => $root]),
+        ]);
+        $tester = new CommandTester($container->get(ControllerCommand::class));
+        file_put_contents($root . '/composer.json', json_encode(['autoload' => ['psr-4' => ['Site\\' => 'lib/']]]));
+
+        $tester->execute(['controllerClass' => 'Presentation\\Post\\PostController'], ['interactive' => false]);
+
+        $tester->assertCommandIsSuccessful();
+        $directory = $root . '/lib/Presentation/Post';
+        $code = file_get_contents($directory . '/PostController.php');
+        $this->assertStringContainsString('namespace Site\\Presentation\\Post;', $code);
+        $this->assertStringContainsString('withViewPath(__DIR__)', $code);
+        $this->assertFileExists($directory . '/index.php');
     }
 }

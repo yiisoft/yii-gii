@@ -8,6 +8,9 @@ use Yiisoft\Strings\StringHelper;
 
 /* @var $command Yiisoft\Yii\Gii\Generator\Controller\Command */
 
+$viewPath = $command->getViewsPath() === $command->getDirectory()
+    ? '__DIR__'
+    : var_export($command->getViewsPath(), true);
 $classDefinitionParts = [];
 $classDefinitionParts[] = StringHelper::baseName($command->getControllerClass());
 if (!empty($command->getBaseClass())) {
@@ -22,17 +25,18 @@ declare(strict_types=1);
 
 namespace <?= $command->getControllerNamespace() ?>;
 
-use Yiisoft\Yii\View\ViewRenderer;
+use Psr\Http\Message\ResponseInterface;
+use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 
 final class <?= $classDefinition; ?>
 {
-    public function __construct(private ViewRenderer $viewRenderer)
+    public function __construct(private WebViewRenderer $viewRenderer)
     {
-        $this->viewRenderer = $viewRenderer->withController($this);
+        $this->viewRenderer = $viewRenderer->withViewPath(<?= $viewPath ?>);
     }
 <?php foreach ($command->getActions() as $action) : ?>
 
-    public function <?= $action ?>()
+    public function <?= $action ?>(): ResponseInterface
     {
         return $this->viewRenderer->render('<?= $action ?>');
     }

@@ -74,20 +74,7 @@ final class Generator extends AbstractGenerator
      */
     public function getViewFile(Command $command, string $action): string
     {
-        $directory = empty($command->getViewsPath()) ? '@views/' : $command->getViewsPath();
-
-        return $this->aliases->get(
-            str_replace(
-                ['\\', '//'],
-                '/',
-                sprintf(
-                    '%s/%s/%s.php',
-                    $directory,
-                    $command->getControllerID(),
-                    $action,
-                ),
-            ),
-        );
+        return $this->aliases->get(rtrim($command->getViewsPath(), '/') . '/' . $action . '.php');
     }
 
     public static function getCommandClass(): string
