@@ -39,3 +39,27 @@ Generate an Active Record class for an existing table:
 ```
 
 The Active Record generator needs a working database connection and the target table must already exist.
+
+## Configure a new Yii application
+
+Use an existing MySQL database on localhost, PHP with PDO MySQL, and the standard `yiisoft/app` layout.
+Enter the password at the hidden prompt or set `DB_PASSWORD` for unattended use.
+Passing `--dbpassword` exposes it in shell history and process lists.
+
+```sh
+./yii gii:auto-config --dbdriver=mysql --dbname=mysite --dbuser=mysite --activerecord
+```
+
+Gii runs Composer, adds DI files and rebuilds the Yii configuration. Omit `--activerecord` for a connection only.
+Add either or both options to the same command.
+
+- `--authentication` configures `CurrentUser` with sessions and looks up identities by `user.id`.
+  Supply the user table and login flow. Edit `config/web/di/gii-authentication.php` for a different schema.
+- `--authorization=rbac-db` configures the RBAC manager and immediately applies the item and assignment migrations.
+
+Gii stores credentials in the Git-ignored file `config/gii-local/mysql.json`.
+Only the setup user can read this file by default. For a separate PHP user, set `DB_NAME`, `DB_USER` and
+`DB_PASSWORD` in its environment and deploy without the local file.
+
+Gii reuses saved credentials. To add authentication later, run `./yii gii:auto-config --authentication`.
+Gii stops if a file it needs to write has changed. Each external command has a ten-minute timeout.

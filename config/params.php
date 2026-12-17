@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Yiisoft\Yii\Gii\Command\ActiveRecordCommand;
+use Yiisoft\Yii\Gii\Command\AutoConfigCommand;
 use Yiisoft\Yii\Gii\Command\ControllerCommand;
 use Yiisoft\Yii\Gii\Generator as Generators;
 
@@ -21,6 +22,7 @@ return [
         'commands' => [
             'gii:controller' => ControllerCommand::class,
             'gii:active-record' => ActiveRecordCommand::class,
+            'gii:auto-config' => AutoConfigCommand::class,
         ],
     ],
     'yiisoft/yii-gii' => [
