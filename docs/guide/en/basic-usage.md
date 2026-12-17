@@ -43,8 +43,8 @@ The Active Record generator needs a working database connection and the target t
 ## Configure a new Yii application
 
 Use an existing MySQL database on localhost, PHP with PDO MySQL, and the standard `yiisoft/app` layout.
-Set `DB_PASSWORD` in your environment to keep the password out of shell history.
-You can also pass `--dbpassword`.
+Enter the password at the hidden prompt or set `DB_PASSWORD` for unattended use.
+Passing `--dbpassword` exposes it in shell history and process lists.
 
 ```sh
 ./yii gii:auto-config --dbdriver=mysql --dbname=mysite --dbuser=mysite --activerecord
@@ -58,5 +58,8 @@ Add either or both options to the same command.
 - `--authorization=rbac-db` configures the RBAC manager and immediately applies the item and assignment migrations.
 
 Gii stores credentials in the Git-ignored file `config/gii-local/mysql.json`.
-On other machines, set `DB_NAME`, `DB_USER` and `DB_PASSWORD` if that file is absent.
-You can rerun the command to add options. Gii stops if a file it needs to write has changed.
+Only the setup user can read this file by default. For a separate PHP user, set `DB_NAME`, `DB_USER` and
+`DB_PASSWORD` in its environment and deploy without the local file.
+
+Gii reuses saved credentials. To add authentication later, run `./yii gii:auto-config --authentication`.
+Gii stops if a file it needs to write has changed. Each external command has a ten-minute timeout.

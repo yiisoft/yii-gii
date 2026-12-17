@@ -16,6 +16,9 @@ return [
         if ($database === false || $user === false || $password === false) {
             throw new RuntimeException('Set DB_NAME, DB_USER and DB_PASSWORD.');
         }
+        if (!\is_string($database) || !preg_match('/^[\w-]+$/D', $database)) {
+            throw new RuntimeException('Invalid database name.');
+        }
         return new Connection(new Driver("mysql:host=localhost;dbname=$database", $user, $password));
     },
 ];

@@ -10,6 +10,8 @@ use Yiisoft\Aliases\Aliases;
 use Yiisoft\Yii\Gii\Command\AutoConfigCommand;
 use Yiisoft\Yii\Gii\Tests\TestCase;
 
+use RuntimeException;
+
 use const DIRECTORY_SEPARATOR;
 
 final class AutoConfigCommandTest extends TestCase
@@ -51,6 +53,8 @@ final class AutoConfigCommandTest extends TestCase
         putenv("PATH=$root:$path");
         try {
             $tester->execute(self::OPTIONS + $options);
+            $tester->assertCommandIsSuccessful();
+            $tester->execute([], ['interactive' => false]);
         } finally {
             putenv("PATH=$path");
         }
@@ -61,6 +65,7 @@ final class AutoConfigCommandTest extends TestCase
         $this->assertStringContainsString('yii-config-rebuild', $commands);
         $this->assertStringNotContainsString(self::OPTIONS['--dbpassword'], $commands . $tester->getDisplay());
         $this->assertFileExists("$root/config/common/di/gii-database.php");
+        $this->assertSame(0644, fileperms("$root/config/common/di/gii-database.php") & 0777);
         $this->assertSame(0600, fileperms("$root/config/gii-local/mysql.json") & 0777);
         $this->assertSame(isset($options['--activerecord']), str_contains($commands, 'yiisoft/active-record'));
         $this->assertSame(isset($options['--authentication']), is_file("$root/config/web/di/gii-authentication.php"));
@@ -72,6 +77,22 @@ final class AutoConfigCommandTest extends TestCase
             $this->assertStringContainsString("{$root}/vendor/yiisoft/rbac-db/migrations/assignments", $arguments);
         } else {
             $this->assertFileDoesNotExist("$root/migration");
+        }
+    }
+
+    public function testRejectsDsnOptionsInEnvironment(): void
+    {
+        $definitions = require __DIR__ . '/../../resources/auto-config/database.php';
+        $environment = $_ENV;
+        $_ENV['DB_NAME'] = 'mysite;host=other';
+        $_ENV['DB_USER'] = 'mysite';
+        $_ENV['DB_PASSWORD'] = 'secret';
+        try {
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('Invalid database name.');
+            reset($definitions)();
+        } finally {
+            $_ENV = $environment;
         }
     }
 
