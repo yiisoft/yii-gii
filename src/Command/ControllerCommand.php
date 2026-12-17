@@ -103,6 +103,7 @@ final class ControllerCommand extends BaseGenerateCommand
         if (!is_file($file)) {
             throw new RuntimeException("Cannot find $file.");
         }
+        /** @var array{autoload?: array{psr-4?: array<string, string|list<string>>}} $composer */
         $composer = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
         $mappings = $composer['autoload']['psr-4'] ?? [];
         $src = isset($this->aliases->getAll()['@src']) ? $this->aliases->get('@src') : null;
